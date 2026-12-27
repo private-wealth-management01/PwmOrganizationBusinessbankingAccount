@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Banking — Secure Online Banking</title>
+<style>
+:root{--navy:#0a2a52;--navy-dark:#071e3d;--navy-mid:#123c6e;--gold:#c9a24b;--gold-light:#e5c887;--red:#b3232b;--bg:#f4f6f9;--text:#253044;--muted:#5a6678;--line:#e2e8f0;--green:#1c7a3d}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:15px}
+body{font-family:Georgia,serif;background:var(--bg);color:var(--text);line-height:1.5}
+h1,h2,h3,.btn,.badge,.qbtn,nav,.logo,.crumb,th{font-family:"Segoe UI",Arial,sans-serif}
+h1,h2,h3{font-weight:500}
+a{text-decoration:none;color:inherit}
+.hidden{display:none!important}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+.btn{display:inline-block;padding:10px 22px;border-radius:6px;border:none;cursor:pointer;font-size:14px;font-weight:500}
+.btn-navy{background:linear-gradient(180deg,var(--navy-mid),var(--navy));color:#fff}
+.btn-gold{background:linear-gradient(180deg,var(--gold-light),var(--gold));color:#3a2c08}
+.btn-line{background:transparent;border:1.5px solid var(--navy);color:var(--navy)}
+.btn-sm{padding:7px 13px;font-size:13px}
+.login-err{color:var(--red);font-size:13px;margin-bottom:10px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;margin-bottom:4px;color:var(--muted)}
+.field input,.field select{width:100%;padding:9px 11px;border:1px solid #cbd4e0;border-radius:6px;font-size:14px}
+
+/* loader */
+#loader{position:fixed;inset:0;background:#fff;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.spinner{width:60px;height:60px;animation:spin 1s steps(12) infinite}
+.spinner i{position:absolute;width:9%;height:26%;left:45.5%;top:0;background:#111;border-radius:50px;opacity:0;transform-origin:50% 177.78%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-title{font-weight:600;color:var(--navy);font-size:18px}
+.ld-msg{color:var(--muted);font-size:14px;min-height:20px}
+.ld-secure{font-size:12px;color:#8194ad}
+
+/* logo */
+.logo{display:flex;align-items:center;gap:10px}
+.lg-name{font-size:18px;font-weight:600;color:var(--navy)}
+.lg-tag{font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:500}
+.logo.light .lg-name{color:#fff}
+
+/* login page */
+.login-page{min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(135deg,var(--navy-dark),var(--navy) 55%,var(--navy-mid))}
+.lp-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 18px}
+.lp-brand{text-align:center;color:#fff;margin-bottom:20px}
+.lp-brand .lg-name{font-size:24px}
+.lp-brand .lg-tag{font-size:10.5px;letter-spacing:2.4px;color:var(--gold-light)}
+.login-box{background:#fff;border-radius:10px;padding:24px;box-shadow:0 16px 40px rgba(0,0,0,.4);border-top:4px solid var(--gold);width:100%;max-width:400px}
+.login-box h3{color:var(--navy);margin-bottom:5px;font-size:17px}
+.hint{font-size:12px;color:var(--muted);margin-bottom:14px}
+.lp-foot{color:#8194ad;font-size:11.5px;text-align:center;padding:16px}
+.sess-banner{background:#fdf1dc;border-left:4px solid var(--gold);border-radius:9px;padding:12px 16px;margin-bottom:16px;font-size:13.5px;color:#6b5410}
+
+/* marketing */
+.topbar{background:#1c242f;color:#c3ccd8;font-size:12px;padding:7px 0;border-bottom:2px solid var(--gold)}
+.topbar .wrap{display:flex;justify-content:space-between}
+.topbar a{color:#fff}
+header.site{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(10,42,82,.07)}
+.navrow{display:flex;align-items:center;justify-content:space-between;padding:11px 0}
+nav.main{display:flex;gap:22px;font-size:14px;font-weight:500}
+.hero{background:radial-gradient(1100px 450px at 85% -10%,rgba(201,162,75,.18),transparent 60%),linear-gradient(135deg,var(--navy-dark),var(--navy) 55%,var(--navy-mid));color:#fff;padding:52px 0;border-bottom:5px solid var(--gold)}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.hero h1{font-size:30px;margin-bottom:12px}
+.hero h1 em{color:var(--gold-light);font-style:normal}
+.hero p{color:#c6d3e6;font-size:15px;margin-bottom:20px}
+section.block{padding:46px 0}
+section.block.alt{background:#fff}
+.sec-head{text-align:center;max-width:580px;margin:0 auto 32px}
+.sec-head .rule{width:60px;height:2.5px;background:var(--gold);margin:10px auto 12px}
+.sec-head h2{font-size:23px;color:var(--navy)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;border-top:3px solid var(--gold)}
+.tile h3{color:var(--navy);font-size:15.5px;margin-bottom:6px}
+.tile p{color:var(--muted);font-size:13.5px}
+footer{background:var(--navy-dark);color:#aab8cc;padding:34px 0 16px;font-size:13px;border-top:5px solid var(--gold);text-align:center}
+.foot-links{margin:12px 0}
+.foot-links a{margin:0 12px}
+
+/* app */
+.app-shell{display:grid;grid-template-columns:225px 1fr;min-height:100vh}
+aside.side{background:linear-gradient(180deg,var(--navy-dark),#050f20);color:#cfd9e8;padding:20px 0;border-right:3px solid var(--gold)}
+.side-logo{padding:0 20px 14px}
+.who{padding:0 20px 18px;border-bottom:1px solid #1e3a63;margin-bottom:12px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(180deg,var(--gold-light),var(--gold));color:#3a2c08;display:flex;align-items:center;justify-content:center;font-weight:600;margin-bottom:8px}
+.who b{color:#fff;font-size:13.5px;display:block}
+.who small{font-size:11.5px}
+.session-chip{display:inline-block;background:#10294c;border:1px solid #1e3a63;color:var(--gold-light);font-size:11px;padding:3px 9px;border-radius:14px;margin-top:8px}
+aside.side nav a{display:flex;gap:11px;padding:11px 20px;font-size:13.5px;font-weight:500;border-left:4px solid transparent;cursor:pointer}
+aside.side nav a:hover{background:#10294c;color:#fff}
+aside.side nav a.active{background:#10294c;color:#fff;border-left-color:var(--gold)}
+main.app{padding:26px 32px}
+.pg-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.pg-title h2{color:var(--navy);font-size:21px}
+.crumb{color:var(--muted);font-size:12px}
+.acct-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:19px;margin-bottom:20px}
+.acct-card.primary{background:linear-gradient(135deg,var(--navy),var(--navy-mid));color:#fff;box-shadow:0 8px 20px rgba(10,42,82,.28)}
+.acct-card .lbl{font-size:12.5px;opacity:.75}
+.acct-card .amt{font-size:22px;font-weight:600;margin:4px 0 2px}
+.acct-card .num{font-size:12px;opacity:.8}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:19px;margin-bottom:18px}
+.panel h3{color:var(--navy);margin-bottom:12px;font-size:15px;font-weight:600;border-bottom:2px solid var(--gold);padding-bottom:6px}
+table.tx{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;padding:8px 7px;border-bottom:2px solid var(--line);font-weight:500}
+td{padding:10px 7px;border-bottom:1px solid var(--line)}
+.pos{color:var(--green)}
+.neg{color:var(--red)}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px}
+.qbtn{background:#eef3fa;border:1px solid var(--line);border-radius:9px;padding:14px 8px;text-align:center;font-weight:500;color:var(--navy);cursor:pointer;font-size:12.5px}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:500}
+.badge.ok{background:#e2f3e8;color:var(--green)}
+.badge.bad{background:#fbe3e4;color:var(--red)}
+.freeze-note{background:#fbe3e4;border-left:4px solid var(--red);border-radius:9px;padding:12px 16px;margin-bottom:18px;font-size:13.5px;color:#7a1419}
+.freeze-note b{display:block;margin-bottom:3px;font-weight:600}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cc{border-radius:14px;padding:20px;color:#fff;min-height:165px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;margin-bottom:12px}
+.cc.navy{background:linear-gradient(135deg,#122f58,#0a2a52)}
+.cc.goldc{background:linear-gradient(135deg,#b8923e,#8a6a28)}
+.chip{width:40px;height:29px;background:#f3d98b;border-radius:6px;margin-bottom:12px}
+.ccnum{font-family:monospace;font-size:17px;letter-spacing:2px}
+.ccmeta{display:flex;justify-content:space-between;font-size:11.5px;opacity:.9}
+.cc.frozen::after{content:"FROZEN";position:absolute;inset:0;background:rgba(255,255,255,.75);color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;letter-spacing:4px}
+.form-narrow{max-width:480px}
+.stat b{display:block;font-size:18px;color:var(--navy)}
+.stat span{font-size:12px;color:var(--muted)}
+.stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:9px;padding:13px;border-top:3px solid var(--gold)}
+@media(max-width:960px){.hero .wrap{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}.app-shell{grid-template-columns:1fr}aside.side nav{display:flex;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<div id="loader" class="hidden">
+  <svg class="spinner" viewBox="0 0 100 100">
+    <i style="transform:rotate(0deg);animation-delay:-1s;opacity:.9"></i>
+    <i style="transform:rotate(30deg);animation-delay:-.916s;opacity:.82"></i>
+    <i style="transform:rotate(60deg);animation-delay:-.833s;opacity:.74"></i>
+    <i style="transform:rotate(90deg);animation-delay:-.75s;opacity:.66"></i>
+    <i style="transform:rotate(120deg);animation-delay:-.666s;opacity:.58"></i>
+    <i style="transform:rotate(150deg);animation-delay:-.583s;opacity:.5"></i>
+    <i style="transform:rotate(180deg);animation-delay:-.5s;opacity:.42"></i>
+    <i style="transform:rotate(210deg);animation-delay:-.416s;opacity:.34"></i>
+    <i style="transform:rotate(240deg);animation-delay:-.333s;opacity:.26"></i>
+    <i style="transform:rotate(270deg);animation-delay:-.25s;opacity:.18"></i>
+    <i style="transform:rotate(300deg);animation-delay:-.166s;opacity:.1"></i>
+    <i style="transform:rotate(330deg);animation-delay:-.083s;opacity:.02"></i>
+  </svg>
+  <div class="ld-title">Logging you in…</div>
+  <div class="ld-msg" id="ld-msg">Verifying your credentials</div>
+  <div class="ld-secure">Secured session — please do not close this page</div>
+</div>
+
+<div id="loginpage" class="login-page">
+  <div class="lp-body">
+    <div class="lp-brand">
+      <svg width="60" height="60" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#0a2a52"/><circle cx="24" cy="24" r="20" fill="none" stroke="#c9a24b" stroke-width="2"/><rect x="12" y="31" width="24" height="3" fill="#c9a24b"/><rect x="14" y="18" width="3.5" height="11" fill="#e5c887"/><rect x="19.5" y="18" width="3.5" height="11" fill="#e5c887"/><rect x="25" y="18" width="3.5" height="11" fill="#e5c887"/><rect x="30.5" y="18" width="3.5" height="11" fill="#e5c887"/><path d="M10 18 L24 10 L38 18 Z" fill="#c9a24b"/></svg>
+      <div class="lg-name">Business Banking</div>
+      <div class="lg-tag">Established 1998 · Member FDIC</div>
+    </div>
+    <div class="sess-banner hidden" id="sess-banner">Your session expired after 5 minutes of inactivity. Please sign in again.</div>
+    <div class="login-box">
+      <h3 style="text-align:center">Secure Online Banking</h3>
+      <p class="hint" style="text-align:center">Enter your username and password to sign in to your account.</p>
+      <div class="field"><label>Username</label><input id="lg-user" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input id="lg-pass" type="password" autocomplete="current-password"></div>
+      <div class="login-err hidden" id="lg-err"></div>
+      <button class="btn btn-navy" style="width:100%" onclick="doLogin()">Sign In</button>
+      <p class="hint" style="margin-top:12px;text-align:center;margin-bottom:0">Forgotten password? · Enroll now</p>
+    </div>
+  </div>
+  <div class="lp-foot">© 2026 Business Banking Corporation · Member FDIC · Need assistance? Reach out to customer care</div>
+</div>
+
+<div id="site" class="hidden">
+  <div class="topbar"><div class="wrap"><span>Secure Business Banking · Need assistance? Reach out to customer care</span><span>Locate Branch · <a href="#" onclick="showLoginPage();return false">Sign In</a></span></div></div>
+  <header class="site"><div class="wrap navrow">
+    <div class="logo">
+      <svg width="40" height="40" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#0a2a52"/><circle cx="24" cy="24" r="20" fill="none" stroke="#c9a24b" stroke-width="2"/><rect x="12" y="31" width="24" height="3" fill="#c9a24b"/><rect x="14" y="18" width="3.5" height="11" fill="#e5c887"/><rect x="19.5" y="18" width="3.5" height="11" fill="#e5c887"/><rect x="25" y="18" width="3.5" height="11" fill="#e5c887"/><rect x="30.5" y="18" width="3.5" height="11" fill="#e5c887"/><path d="M10 18 L24 10 L38 18 Z" fill="#c9a24b"/></svg>
+      <span class="lg-text"><span class="lg-name">Business Banking</span><span class="lg-tag">Established 1998 · Member FDIC</span></span>
+    </div>
+    <nav class="main"><a href="#accounts">Accounts</a><a href="#cards">Cards</a><a href="#loans">Loans</a><a href="#services">Services</a></nav>
+    <button class="btn btn-gold btn-sm" onclick="showLoginPage()">Sign In</button>
+  </div></header>
+  <section class="hero"><div class="wrap">
+    <div>
+      <p class="lg-tag" style="margin-bottom:10px">Trusted Community Bank Since 1998</p>
+      <h1>Banking built for <em>your business</em>.</h1>
+      <p>Full-service business and personal banking — checking, savings, cards, lending, treasury, and cash management — backed by decades of strength and security.</p>
+      <button class="btn btn-gold" onclick="showLoginPage()">Access Online Banking →</button>
+    </div>
+    <div class="login-box">
+      <h3 style="text-align:center">Secure Sign-In</h3>
+      <p class="hint" style="text-align:center">Enter your username and password to access your accounts securely.</p>
+      <div class="field"><label>Username</label><input id="hero-user"></div>
+      <div class="field"><label>Password</label><input id="hero-pass" type="password"></div>
+      <div class="login-err hidden" id="hero-err"></div>
+      <button class="btn btn-navy" style="width:100%" onclick="doLogin('hero')">Sign In Securely</button>
+    </div>
+  </div></section>
+  <section class="block" id="accounts"><div class="wrap">
+    <div class="sec-head"><h2>Accounts for every stage of business</h2><div class="rule"></div></div>
+    <div class="grid3">
+      <div class="tile"><h3>Business Checking</h3><p>No monthly maintenance fee with qualifying activity. 500 free transactions per month, mobile deposit, and ACH origination included.</p></div>
+      <div class="tile"><h3>Business Savings &amp; MMAs</h3><p>Tiered interest rates with flexible access. Sweep excess cash automatically into higher-yielding vehicles.</p></div>
+      <div class="tile"><h3>Treasury Management</h3><p>Positive pay, wire initiation, fraud controls, and account reconciliation tools for larger operations.</p></div>
+    </div>
+  </div></section>
+  <section class="block alt" id="cards"><div class="wrap">
+    <div class="sec-head"><h2>Cards that work as hard as you do</h2><div class="rule"></div></div>
+    <div class="grid3">
+      <div class="tile"><h3>Business Debit</h3><p>Instant lock and unlock, spend limits, and merchant controls per employee card.</p></div>
+      <div class="tile"><h3>Travel Rewards Credit</h3><p>2x points on travel and fuel. No foreign transaction fees worldwide.</p></div>
+      <div class="tile"><h3>Virtual Cards</h3><p>Issue single-use or vendor-specific card numbers with hard spending caps.</p></div>
+    </div>
+  </div></section>
+  <section class="block" id="loans"><div class="wrap">
+    <div class="sec-head"><h2>Financing to help you grow</h2><div class="rule"></div></div>
+    <div class="grid3">
+      <div class="tile"><h3>Term Loans</h3><p>Fund equipment, expansion, or acquisitions with predictable fixed payments up to 84 months.</p></div>
+      <div class="tile"><h3>Lines of Credit</h3><p>Revolving access for seasonal cash-flow gaps, payroll, and inventory.</p></div>
+      <div class="tile"><h3>Commercial Real Estate</h3><p>SBA 7(a)/504 and conventional mortgages for owner-occupied and investment properties.</p></div>
+    </div>
+  </div></section>
+  <section class="block alt" id="services"><div class="wrap">
+    <div class="sec-head"><h2>Everything in one secure platform</h2><div class="rule"></div></div>
+    <div class="grid3">
+      <div class="tile"><h3>Transfers</h3><p>Internal, ACH, and wires with dual authorization options.</p></div>
+      <div class="tile"><h3>Bill Pay</h3><p>Schedule one-time or recurring vendor payments.</p></div>
+      <div class="tile"><h3>Security Center</h3><p>Two-factor authentication, alerts, device management, and fraud monitoring.</p></div>
+    </div>
+  </div></section>
+  <footer><div class="wrap">
+    <div class="logo light" style="justify-content:center">
+      <svg width="34" height="34" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#0a2a52"/><circle cx="24" cy="24" r="20" fill="none" stroke="#c9a24b" stroke-width="2"/><rect x="12" y="31" width="24" height="3" fill="#c9a24b"/><rect x="14" y="18" width="3.5" height="11" fill="#e5c887"/><rect x="19.5" y="18" width="3.5" height="11" fill="#e5c887"/><rect x="25" y="18" width="3.5" height="11" fill="#e5c887"/><rect x="30.5" y="18" width="3.5" height="11" fill="#e5c887"/><path d="M10 18 L24 10 L38 18 Z" fill="#c9a24b"/></svg>
+      <span class="lg-text"><span class="lg-name">Business Banking</span><span class="lg-tag">Established 1998 · Member FDIC</span></span>
+    </div>
+    <div class="foot-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Disclosures</a><a href="#">Accessibility</a></div>
+    <p>© 2026 Business Banking Corporation. Need assistance? Reach out to customer care. Demonstration website.</p>
+  </div></footer>
+</div>
+
+<div id="app" class="hidden">
+<div id="shell" class="hidden app-shell">
+  <aside class="side">
+    <div class="side-logo">
+      <div class="logo light">
+        <svg width="34" height="34" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#0a2a52"/><circle cx="24" cy="24" r="20" fill="none" stroke="#c9a24b" stroke-width="2"/><rect x="12" y="31" width="24" height="3" fill="#c9a24b"/><rect x="14" y="18" width="3.5" height="11" fill="#e5c887"/><rect x="19.5" y="18" width="3.5" height="11" fill="#e5c887"/><rect x="25" y="18" width="3.5" height="11" fill="#e5c887"/><rect x="30.5" y="18" width="3.5" height="11" fill="#e5c887"/><path d="M10 18 L24 10 L38 18 Z" fill="#c9a24b"/></svg>
+        <span class="lg-text"><span class="lg-name">Business Banking</span><span class="lg-tag">Est. 1998</span></span>
+      </div>
+    </div>
+    <div class="who">
+      <div class="avatar">LK</div>
+      <b>Lena Baker Kelley</b>
+      <small>&amp; Ligon O Kelley — Joint</small>
+      <div class="session-chip" id="sess-chip">Session active</div>
+    </div>
+    <nav id="side-nav">
+      <a data-pg="dashboard" class="active" onclick="appPage('dashboard')">Dashboard</a>
+      <a data-pg="accounts" onclick="appPage('accounts')">Accounts</a>
+      <a data-pg="transfer" onclick="appPage('transfer')">Transfers</a>
+      <a data-pg="bills" onclick="appPage('bills')">Bill Pay</a>
+      <a data-pg="cards" onclick="appPage('cards')">Cards</a>
+      <a data-pg="loans" onclick="appPage('loans')">Loans</a>
+      <a data-pg="statements" onclick="appPage('statements')">Statements</a>
+      <a data-pg="settings" onclick="appPage('settings')">Settings</a>
+      <a onclick="doLogout()">Sign Out</a>
+    </nav>
+  </aside>
+  <main class="app">
+
+    <div id="pg-dashboard" class="pg">
+      <div class="pg-title">
+        <div><h2>Welcome back, Lena</h2><span class="crumb" id="crumb-login"></span></div>
+        <span class="badge bad">Account Restricted</span>
+      </div>
+      <div class="freeze-note"><b>Your account is currently frozen.</b>Due to a restriction placed on this account, transfers and outgoing payments are unavailable at this time. Reach out to customer care for assistance with restoring access.</div>
+      <div class="acct-card primary">
+        <div class="lbl">Total Available Balance — All Deposit Accounts</div>
+        <div class="amt" id="dash-total">$0.00</div>
+        <div class="num">Primary holders: Lena Baker Kelley &amp; Ligon O Kelley · Business Checking ••3482 · <span class="badge bad">Frozen</span></div>
+      </div>
+      <div class="quick">
+        <div class="qbtn" onclick="appPage('transfer')">Make a Transfer</div>
+        <div class="qbtn" onclick="appPage('bills')">Pay a Bill</div>
+        <div class="qbtn" onclick="appPage('cards')">Manage Cards</div>
+        <div class="qbtn" onclick="appPage('loans')">Apply for a Loan</div>
+        <div class="qbtn" onclick="appPage('statements')">View Statements</div>
+      </div>
+      <div class="panel">
+        <h3>Recent Activity</h3>
+        <table class="tx"><thead><tr><th>Date</th><th>Description</th><th>Account</th><th style="text-align:right">Amount</th></tr></thead><tbody id="dash-tx"></tbody></table>
+      </div>
+      <div class="panel"><h3>Account Alerts</h3>
+        <p style="font-size:13.5px">Your Business Checking ••3482 is currently frozen. Transfers and outgoing payments cannot be processed.</p>
+        <p style="font-size:13.5px">Monthly statement available for November 2025.</p>
+        <p style="font-size:13.5px">For questions about this restriction, reach out to customer care.</p>
+      </div>
+    </div>
+
+    <div id="pg-accounts" class="pg hidden">
+      <div class="pg-title"><h2>Accounts</h2><span class="crumb">Deposit relationships</span></div>
+      <div class="freeze-note"><b>Business Checking ••3482 — Frozen</b>This account is currently frozen. You are unable to transfer funds or make outgoing payments from this account. Reach out to customer care for assistance.</div>
+      <div id="acct-list"></div>
+      <div class="panel"><h3>Transaction History — Checking ••3482 (2025)</h3>
+        <table class="tx"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th style="text-align:right">Amount</th><th style="text-align:right">Balance</th></tr></thead><tbody id="acct-tx"></tbody></table>
+      </div>
+    </div>
+
+    <div id="pg-transfer" class="pg hidden">
+      <div class="pg-title"><h2>Transfer Money</h2><span class="crumb">Move funds between your linked accounts</span></div>
+      <div class="freeze-note"><b>Unable to transfer — account frozen.</b>Your Business Checking ••3482 is currently frozen and transfers cannot be processed at this time. Reach out to customer care to resolve this restriction.</div>
+      <div class="panel form-narrow">
+        <div class="field"><label>From Account</label><select id="tr-from"></select></div>
+        <div class="field"><label>To Account</label><select id="tr-to"></select></div>
+        <div class="field"><label>Amount (USD)</label><input id="tr-amt" type="number" placeholder="0.00"></div>
+        <button class="btn btn-navy" onclick="doTransfer()">Submit Transfer</button>
+        <span id="tr-msg" style="margin-left:14px"></span>
+      </div>
+      <div class="panel"><h3>Recent Transfers</h3><table class="tx"><tbody id="tr-history"></tbody></table></div>
+    </div>
+
+    <div id="pg-bills" class="pg hidden">
+      <div class="pg-title"><h2>Bill Pay</h2><span class="crumb">Pay vendors from Checking ••3482</span></div>
+      <div class="freeze-note"><b>Unable to pay — account frozen.</b>Payments from Business Checking ••3482 cannot be processed while the account is frozen. Reach out to customer care for assistance.</div>
+      <div class="panel"><h3>Pay a New Bill</h3>
+        <div class="form-narrow">
+          <div class="field"><label>Payee</label><select id="bl-payee"><option>Pinnacle Office Supply Co.</option><option>Meridian Utilities</option><option>Keystone Logistics</option><option>Apex Insurance Group</option></select></div>
+          <div class="field"><label>Amount (USD)</label><input id="bl-amt" type="number" placeholder="0.00"></div>
+          <button class="btn btn-navy" onclick="payBill()">Pay Now</button>
+          <span id="bl-msg" style="margin-left:14px"></span>
+        </div>
+      </div>
+      <div class="panel"><h3>Scheduled &amp; Recent Payments</h3>
+        <table class="tx"><thead><tr><th>Payee</th><th>Date</th><th>Status</th><th style="text-align:right">Amount</th></tr></thead><tbody id="bl-list"></tbody></table>
+      </div>
+    </div>
+
+    <div id="pg-cards" class="pg hidden">
+      <div class="pg-title"><h2>Cards</h2><span class="crumb">Freeze, unfreeze, and monitor cards instantly</span></div>
+      <div class="two-col">
+        <div>
+          <div class="cc navy frozen" id="cc-debit"><div class="chip"></div><div class="ccnum">4000 1234 5678 3482</div><div class="ccmeta"><span>L B KELLEY<br>EXP 09/29</span><span>DEBIT<br>BUSINESS</span></div></div>
+          <button class="btn btn-line btn-sm" onclick="alert('Unable to unfreeze — this card is locked due to a restriction on the account. Reach out to customer care for assistance.')">Freeze / Unfreeze Debit Card</button>
+        </div>
+        <div>
+          <div class="cc goldc" id="cc-credit"><div class="chip"></div><div class="ccnum">5100 9876 5432 1109</div><div class="ccmeta"><span>L O KELLEY<br>EXP 04/28</span><span>CREDIT<br>TRAVEL REWARDS</span></div></div>
+          <button class="btn btn-line btn-sm" onclick="toggleFreeze('credit')">Freeze / Unfreeze Credit Card</button>
+        </div>
+      </div>
+      <div class="panel"><h3>Recent Card Activity</h3>
+        <table class="tx"><thead><tr><th>Date</th><th>Merchant</th><th>Card</th><th style="text-align:right">Amount</th></tr></thead><tbody>
+        <tr><td>Dec 13, 2025</td><td>FuelStop Freight Services</td><td>Debit ••3482</td><td class="neg" style="text-align:right">-$184.20</td></tr>
+        <tr><td>Dec 11, 2025</td><td>Skyline Print &amp; Media</td><td>Credit ••1109</td><td class="neg" style="text-align:right">-$462.75</td></tr>
+        <tr><td>Dec 08, 2025</td><td>Airline Tickets — Client Conference</td><td>Credit ••1109</td><td class="neg" style="text-align:right">-$1,240.00</td></tr>
+        <tr><td>Dec 05, 2025</td><td>Harbor View Restaurant</td><td>Credit ••1109</td><td class="neg" style="text-align:right">-$198.60</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div id="pg-loans" class="pg hidden">
+      <div class="pg-title"><h2>Loans &amp; Credit</h2><span class="crumb">Calculator estimates only; subject to credit approval</span></div>
+      <div class="stat-strip">
+        <div class="stat"><b>$0</b><span>Current loan balance</span></div>
+        <div class="stat"><b>$250,000</b><span>Pre-approved credit line</span></div>
+        <div class="stat"><b>7.49% APR</b><span>Best available rate</span></div>
+        <div class="stat"><b>72 mo</b><span>Maximum term</span></div>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Loan Payment Calculator</h3>
+          <div class="field"><label>Loan Amount ($)</label><input id="ln-principal" type="number" value="100000"></div>
+          <div class="field"><label>Annual Interest Rate (%)</label><input id="ln-rate" type="number" value="7.49" step="0.01"></div>
+          <div class="field"><label>Term (months)</label><input id="ln-term" type="number" value="60"></div>
+          <button class="btn btn-navy" onclick="calcLoan()">Calculate</button>
+          <div class="loan-result hidden" id="ln-result" style="background:#eef3fa;border-radius:9px;padding:14px;margin-top:12px;font-size:14px"></div>
+        </div>
+        <div class="panel">
+          <h3>Apply for Financing</h3>
+          <div class="field"><label>Applicant</label><input value="Lena Baker Kelley &amp; Ligon O Kelley" readonly></div>
+          <div class="field"><label>Loan Purpose</label><select><option>Business Expansion</option><option>Equipment Purchase</option><option>Working Capital Line</option></select></div>
+          <div class="field"><label>Requested Amount ($)</label><input type="number" value="150000"></div>
+          <button class="btn btn-gold" onclick="applyLoan()">Submit Application</button>
+          <span id="ln-msg" style="margin-left:14px"></span>
+          <p style="font-size:12px;color:var(--muted);margin-top:10px">Applications are reviewed within 1–2 business days. For status updates, reach out to customer care.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="pg-statements" class="pg hidden">
+      <div class="pg-title"><h2>Statements</h2><span class="crumb">Download monthly account statements (2025)</span></div>
+      <div class="panel">
+        <h3>Business Checking ••3482 — Monthly Statements</h3>
+        <table class="tx"><thead><tr><th>Period</th><th>Type</th><th style="text-align:right"></th></tr></thead><tbody id="st-list"></tbody></table>
+      </div>
+    </div>
+
+    <div id="pg-settings" class="pg hidden">
+      <div class="pg-title"><h2>Profile &amp; Settings</h2><span class="crumb">Manage account holders, security, and preferences</span></div>
+      <div class="two-col">
+        <div class="panel"><h3>Account Holders</h3>
+          <p style="font-weight:600;font-size:14px">Lena Baker Kelley</p><p style="color:var(--muted);font-size:13px;margin-bottom:12px">Primary holder · Full access · lbkelley@businessmail.com</p>
+          <p style="font-weight:600;font-size:14px">Ligon O Kelley</p><p style="color:var(--muted);font-size:13px;margin-bottom:12px">Joint holder · Full access · lokelley@businessmail.com</p>
+          <p style="font-size:13px;color:var(--muted)">Entity: Kelley Enterprises LLC · Opened March 2019</p>
+        </div>
+        <div class="panel"><h3>Security</h3>
+          <p style="font-size:13.5px">Two-factor authentication: <span class="badge ok">Enabled</span></p>
+          <p style="font-size:13.5px;margin-top:7px">Fraud alerts via SMS: <span class="badge ok">Enabled</span></p>
+          <p style="font-size:13.5px;margin-top:12px">Account status: <span class="badge bad">Frozen — unable to transfer</span></p>
+          <p style="font-size:13.5px;margin-top:12px">To review security options, reach out to customer care.</p>
+        </div>
+      </div>
+      <div class="panel"><h3>Preferences</h3>
+        <div class="two-col">
+          <div class="field"><label>Statement delivery</label><select><option>Electronic only (paperless)</option><option>Paper + electronic</option></select></div>
+          <div class="field"><label>Overdraft protection</label><select><option>Linked savings transfer</option><option>None</option></select></div>
+        </div>
+        <button class="btn btn-navy" onclick="savePrefs()">Save Preferences</button>
+        <span id="pref-msg" style="margin-left:14px"></span>
+      </div>
+    </div>
+
+  </main>
+</div>
+</div>
+
+<script>
+const VALID_USER='lenaligonkelley';
+const VALID_PASS='Kelley111$';
+const SESS_KEY='bb_session';
+const IDLE_MS=5*60*1000;
+let loggedIn=false, idleTimer=null, frozenCard={credit:false};
+
+const fmt=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+let accounts=[
+ {id:'chk',name:'Business Checking',num:'••3482',bal:3567837.00,avail:3567837.00,frozen:true},
+ {id:'sav',name:'Business Savings',num:'••7719',bal:845230.55,avail:845230.55,frozen:false},
+ {id:'mm',name:'Money Market',num:'••2214',bal:250000.00,avail:250000.00,frozen:false}
+];
+let transactions=[
+ {date:'Dec 15, 2025',desc:'Incoming Wire — Madison Corp Invoice',acct:'chk',cat:'Wire In',amt:1250000.00},
+ {date:'Dec 14, 2025',desc:'Payroll Batch — 24 employees',acct:'chk',cat:'Payroll',amt:-96842.11},
+ {date:'Dec 12, 2025',desc:'Merchant Settlement Deposit',acct:'chk',cat:'Deposits',amt:218450.67},
+ {date:'Dec 10, 2025',desc:'Quarterly Tax Payment — IRS',acct:'chk',cat:'Tax',amt:-145300.00},
+ {date:'Dec 08, 2025',desc:'Interest Credit',acct:'sav',cat:'Interest',amt:3218.44},
+ {date:'Dec 05, 2025',desc:'Keystone Logistics Invoice',acct:'chk',cat:'Vendor',amt:-12440.00},
+ {date:'Dec 02, 2025',desc:'Client Retainer — Harbor Group',acct:'chk',cat:'Deposits',amt:75000.00},
+ {date:'Nov 30, 2025',desc:'Office Lease — Sunrise Property',acct:'chk',cat:'Facilities',amt:-8200.00}
+];
+let bills=[
+ {payee:'Pinnacle Office Supply Co.',date:'Dec 18, 2025',status:'Scheduled',amt:1450.80},
+ {payee:'Meridian Utilities',date:'Dec 20, 2025',status:'Scheduled',amt:612.35},
+ {payee:'Keystone Logistics',date:'Dec 10, 2025',status:'Paid',amt:12440.00},
+ {payee:'Apex Insurance Group',date:'Dec 01, 2025',status:'Paid',amt:3480.00}
+];
+
+function show(id,on){document.getElementById(id).classList.toggle('hidden',!on)}
+function showLoginPage(){
+  show('loginpage',true);show('site',false);show('app',false);show('loader',false);
+  window.scrollTo(0,0);
+}
+function enterApp(){
+  loggedIn=true;
+  show('loginpage',false);show('site',false);show('loader',false);
+  show('app',true);show('shell',true);
+  document.getElementById('crumb-login').textContent='Last login: Today';
+  document.getElementById('sess-chip').textContent='Session active';
+  show('sess-banner',false);
+  renderAll();
+  appPage('dashboard');
+  resetIdle();
+}
+function doLogin(src){
+  const u=(src==='hero'?document.getElementById('hero-user'):document.getElementById('lg-user')).value.trim();
+  const p=(src==='hero'?document.getElementById('hero-pass'):document.getElementById('lg-pass')).value;
+  const err=document.getElementById(src==='hero'?'hero-err':'lg-err');
+  if(u!==VALID_USER||p!==VALID_PASS){
+    err.textContent='Incorrect username or password. If you need help signing in, reach out to customer care.';
+    err.classList.remove('hidden');
+    return;
+  }
+  err.classList.add('hidden');
+  localStorage.setItem(SESS_KEY,'1');
+  show(src==='hero'?'site':'loginpage',false);
+  show('loader',true);
+  const msg=document.getElementById('ld-msg');
+  msg.textContent='Verifying your credentials';
+  setTimeout(function(){msg.textContent='Establishing secure connection';},900);
+  setTimeout(function(){msg.textContent='Loading your accounts';},1800);
+  setTimeout(function(){enterApp();},2600);
+}
+function doLogout(){logout(false)}
+function logout(expired){
+  loggedIn=false;
+  clearTimeout(idleTimer);
+  localStorage.removeItem(SESS_KEY);
+  show('app',false);show('site',false);show('loader',false);
+  show('loginpage',true);
+  show('sess-banner',expired);
+  window.scrollTo(0,0);
+}
+function resetIdle(){
+  clearTimeout(idleTimer);
+  idleTimer=setTimeout(function(){if(loggedIn)logout(true);},IDLE_MS);
+}
+['click','keydown','mousemove','touchstart','scroll'].forEach(function(evt){
+  document.addEventListener(evt,function(){if(loggedIn)resetIdle();},{passive:true});
+});
+function appPage(pg){
+  document.querySelectorAll('.pg').forEach(function(el){el.classList.add('hidden')});
+  document.getElementById('pg-'+pg).classList.remove('hidden');
+  document.querySelectorAll('#side-nav a[data-pg]').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-pg')===pg)});
+}
+function renderAccounts(){
+  document.getElementById('acct-list').innerHTML=accounts.map(function(a){
+    return '<div class="acct-card'+(a.id==='chk'?' primary':'')+'">'
+      +'<div class="lbl">'+a.name+' '+a.num+'</div>'
+      +'<div class="amt">'+fmt(a.bal)+'</div>'
+      +'<div class="num">Available: '+fmt(a.avail)+' · Joint holders: Lena Baker Kelley &amp; Ligon O Kelley · <span class="badge '+(a.frozen?'bad':'ok')+'">'+(a.frozen?'Frozen — Unable to Transfer':'Open')+'</span></div></div>';
+  }).join('');
+}
+function txRows(showBal){
+  let running=3567837.00,out='';
+  transactions.slice().reverse().forEach(function(t){
+    if(showBal){running-=t.amt;}
+    out+='<tr><td>'+t.date+'</td><td>'+t.desc+'</td><td>'+t.cat+'</td>'
+      +'<td style="text-align:right" class="'+(t.amt>=0?'pos':'neg')+'">'+(t.amt>=0?'+':'')+fmt(t.amt)+'</td>'
+      +(showBal?'<td style="text-align:right">'+fmt(running)+'</td>':'')+'</tr>';
+  });
+  return out;
+}
+function renderDashboard(){
+  const total=accounts.reduce(function(s,a){return s+a.avail;},0);
+  document.getElementById('dash-total').textContent=fmt(total);
+  document.getElementById('dash-tx').innerHTML=transactions.slice(0,5).map(function(t){
+    const acc=accounts.find(function(a){return a.id===t.acct;});
+    return '<tr><td>'+t.date+'</td><td>'+t.desc+'</td><td>'+acc.name+' '+acc.num+'</td>'
+      +'<td style="text-align:right" class="'+(t.amt>=0?'pos':'neg')+'">'+(t.amt>=0?'+':'')+fmt(t.amt)+'</td></tr>';
+  }).join('');
+  document.getElementById('acct-tx').innerHTML=txRows(true);
+}
+function fillSelects(){
+  const opts=accounts.map(function(a){
+    return '<option value="'+a.id+'">'+a.name+' '+a.num+' — '+fmt(a.bal)+(a.frozen?' (Frozen)':'')+'</option>';
+  }).join('');
+  document.getElementById('tr-from').innerHTML=opts;
+  document.getElementById('tr-to').innerHTML=opts;
+}
+function renderBills(){
+  document.getElementById('bl-list').innerHTML=bills.map(function(b){
+    return '<tr><td>'+b.payee+'</td><td>'+b.date+'</td><td><span class="badge '+(b.status==='Paid'?'ok':'bad')+'">'+b.status+'</span></td><td style="text-align:right">'+fmt(b.amt)+'</td></tr>';
+  }).join('');
+}
+function renderTransfers(){
+  document.getElementById('tr-history').innerHTML='<tr><td style="color:var(--muted)">Transfers are unavailable while the account is frozen. Reach out to customer care for assistance.</td></tr>';
+}
+function renderStatements(){
+  const months=['November 2025','October 2025','September 2025','August 2025'];
+  document.getElementById('st-list').innerHTML=months.map(function(m){
+    return '<tr><td>'+m+'</td><td>Monthly statement</td><td style="text-align:right"><button class="btn btn-navy btn-sm" onclick="dlStatement(\''+m+'\')">Download</button></td></tr>';
+  }).join('');
+}
+function renderAll(){renderAccounts();renderDashboard();fillSelects();renderBills();renderTransfers();renderStatements();}
+function doTransfer(){
+  const msg=document.getElementById('tr-msg');
+  msg.style.color='var(--red)';
+  msg.textContent='Unable to transfer — this account is frozen. Reach out to customer care for assistance.';
+}
+function payBill(){
+  const msg=document.getElementById('bl-msg');
+  msg.style.color='var(--red)';
+  msg.textContent='Unable to process payment — this account is frozen. Reach out to customer care for assistance.';
+}
+function toggleFreeze(kind){
+  frozenCard[kind]=!frozenCard[kind];
+  document.getElementById(kind==='credit'?'cc-credit':'cc-debit').classList.toggle('frozen',frozenCard[kind]);
+}
+function calcLoan(){
+  const P=parseFloat(document.getElementById('ln-principal').value);
+  const r=parseFloat(document.getElementById('ln-rate').value)/100/12;
+  const n=parseInt(document.getElementById('ln-term').value);
+  const box=document.getElementById('ln-result');
+  box.classList.remove('hidden');
+  if(!(P>0&&r>0&&n>0)){box.textContent='Please enter valid values.';return;}
+  const m=P*r/(1-Math.pow(1+r,-n));
+  box.innerHTML='Estimated monthly payment: <b>'+fmt(m)+'</b><br>Total of payments: '+fmt(m*n)+' · Total interest: '+fmt(m*n-P);
+}
+function applyLoan(){
+  const msg=document.getElementById('ln-msg');
+  msg.textContent='Application received — reference #BB-2025-'+Math.floor(1000+Math.random()*9000);
+  msg.style.color='var(--green)';
+}
+function savePrefs(){
+  const msg=document.getElementById('pref-msg');
+  msg.textContent='Preferences saved. For help, reach out to customer care.';
+  msg.style.color='var(--green)';
+}
+function dlStatement(month){
+  const lines=['BUSINESS BANKING CORPORATION — STATEMENT','','Account: Business Checking ••3482','Joint Holders: Lena Baker Kelley & Ligon O Kelley','Account Status: FROZEN — Unable to transfer. Reach out to customer care for assistance.','Period: '+month,'Available Balance: '+fmt(accounts[0].avail),'','TRANSACTIONS:'];
+  transactions.forEach(function(t){lines.push(t.date+'  '+t.desc+'  '+(t.amt>=0?'+':'')+fmt(t.amt));});
+  lines.push('','Member FDIC. Demonstration document.');
+  const blob=new Blob([lines.join('\n')],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='statement-'+month.replace(' ','-').toLowerCase()+'.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+document.addEventListener('DOMContentLoaded',function(){
+  ['lg-user','lg-pass','hero-user','hero-pass'].forEach(function(id){
+    document.getElementById(id).addEventListener('keydown',function(e){
+      if(e.key==='Enter')doLogin(id.indexOf('hero')===0?'hero':undefined);
+    });
+  });
+  const saved=localStorage.getItem(SESS_KEY);
+  if(saved){
+    enterApp();
+  }else{
+    showLoginPage();
+  }
+});
+</script>
+</body>
+</html>
